@@ -1,290 +1,248 @@
+
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 text-white shadow-md shadow-emerald-500/30">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6.75A2.75 2.75 0 016.75 4h10.5A2.75 2.75 0 0120 6.75v10.5A2.75 2.75 0 0117.25 20H6.75A2.75 2.75 0 014 17.25V6.75zm3.5 1.5h9m-9 4h9m-9 4h6" />
-                    </svg>
-                </div>
-                <h2 class="text-xl font-black tracking-tight text-slate-800">Wisata Lampung</h2>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700">Wisata Lampung</p>
+                <h1 class="mt-1 text-2xl font-bold text-slate-900">Dashboard Pengguna</h1>
+                <p class="mt-1 text-sm text-slate-500">Temukan inspirasi perjalanan dan destinasi menarik di Lampung.</p>
             </div>
-            <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-700">Ready</span>
+            <a href="{{ route('home') }}" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-800">
+                Jelajahi Website →
+            </a>
         </div>
     </x-slot>
 
-    <div x-data="{
-        selectedDay: 2,
-        favorite: true,
-        booked: false,
-        dayPlan: {
-            1: { title: 'Pantai Kiluan', time: '08.00 - 12.00', badge: 'Selesai' },
-            2: { title: 'Way Kambas', time: '09.00 - 13.00', badge: 'Hari ini' },
-            3: { title: 'Makan khas Lampung', time: '12.30 - 13.30', badge: 'Rencana' },
-            4: { title: 'Danau Ranau', time: '08.30 - 11.30', badge: 'Booking' },
-            5: { title: 'Sunset point', time: '17.00 - 19.00', badge: 'Agenda' },
-            6: { title: 'Museum Lampung', time: '10.00 - 12.00', badge: 'Baru' },
-            7: { title: 'Pulang', time: '11.00 - 13.00', badge: 'Check out' }
-        },
-        getBadgeClass(badge) {
-            if (badge === 'Selesai') return 'bg-emerald-100 text-emerald-700';
-            if (badge === 'Hari ini') return 'bg-sky-100 text-sky-700';
-            if (badge === 'Booking') return 'bg-amber-100 text-amber-700';
-            if (badge === 'Check out') return 'bg-slate-200 text-slate-700';
-            return 'bg-slate-100 text-slate-600';
-        }
-    }" class="dashboard-shell bg-[#eef5f3] py-5">
-        <div class="mx-auto max-w-[1180px] px-4 sm:px-6">
-            <div class="grid gap-5 lg:grid-cols-[1.22fr_0.78fr]">
-                <div class="space-y-5">
-                    @php
-                        $leftCards = $wisata->take(3);
-                    @endphp
+    @php
+        $totalDestinasi = $wisata->count();
+        $kategoriCount = $wisata->pluck('kategori')->filter()->unique()->count();
+        $featured = $wisata->first();
 
-                    @foreach ($leftCards as $item)
-                        <div class="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_14px_30px_-24px_rgba(15,23,42,0.35)]">
-                            <div class="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2.5">
-                                <span class="text-[10px] font-bold uppercase tracking-[0.28em] text-emerald-600">{{ strtoupper($item->kategori) }}</span>
-                                <span class="text-[11px] font-semibold text-slate-500">{{ $item->lokasi }}</span>
-                            </div>
-                            <div class="relative h-[240px] bg-cover bg-center" style="background-image: url('{{ $item->gambar }}');">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-black/5 to-transparent"></div>
-                                <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-white">
-                                    <div>
-                                        <p class="text-[10px] font-bold uppercase tracking-[0.26em] text-emerald-100">{{ $item->kategori }}</p>
-                                        <h3 class="mt-1 text-[1.8rem] font-black leading-none tracking-tight">{{ $item->nama }}</h3>
-                                    </div>
-                                    <span class="rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold backdrop-blur-sm">{{ $item->harga }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
+        $imageUrl = function ($gambar) {
+            if (!$gambar) {
+                return 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=85';
+            }
+
+            return filter_var($gambar, FILTER_VALIDATE_URL)
+                ? $gambar
+                : asset('storage/' . ltrim($gambar, '/'));
+        };
+    @endphp
+
+    <div class="min-h-screen bg-slate-50 py-8">
+        <div class="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+
+            <!-- HERO -->
+            <section class="relative isolate overflow-hidden rounded-3xl bg-slate-900 shadow-xl">
+                <div class="absolute inset-0 -z-10">
+                    <img
+                        src="{{ $featured ? $imageUrl($featured->gambar) : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=85' }}"
+                        alt="Pemandangan wisata"
+                        class="h-full w-full object-cover opacity-35"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/85 to-emerald-950/55"></div>
                 </div>
 
-                <aside class="rounded-[26px] border border-slate-200 bg-[#f3f7f6] p-5 shadow-[0_14px_30px_-24px_rgba(15,23,42,0.35)]">
-                    <div class="mb-6">
-                        <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-emerald-600">Aktivitas</p>
-                        <h3 class="mt-2 text-[2rem] font-black leading-none tracking-tight text-slate-800">Progress perjalanan</h3>
-                    </div>
+                <div class="grid gap-8 px-6 py-10 sm:px-9 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
+                    <div class="max-w-2xl">
+                        <span class="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-emerald-100">
+                            ● Jelajahi Keindahan Lampung
+                        </span>
 
-                    <div class="space-y-5">
-                        <div>
-                            <div class="mb-2 flex items-center justify-between text-sm font-semibold text-slate-600">
-                                <span>Persiapan paket</span>
-                                <span>80%</span>
-                            </div>
-                            <div class="h-2.5 rounded-full bg-slate-200">
-                                <div class="h-2.5 w-[80%] rounded-full bg-gradient-to-r from-emerald-500 to-teal-500"></div>
-                            </div>
-                        </div>
+                        <h2 class="mt-5 text-3xl font-bold leading-tight text-white sm:text-4xl">
+                            Halo, {{ Auth::user()->name }}!
+                            <span class="block text-emerald-300">Mau menjelajah ke mana hari ini?</span>
+                        </h2>
 
-                        <div>
-                            <div class="mb-2 flex items-center justify-between text-sm font-semibold text-slate-600">
-                                <span>Booking tiket</span>
-                                <span>64%</span>
-                            </div>
-                            <div class="h-2.5 rounded-full bg-slate-200">
-                                <div class="h-2.5 w-[64%] rounded-full bg-gradient-to-r from-amber-400 to-orange-500"></div>
-                            </div>
-                        </div>
+                        <p class="mt-4 text-sm leading-6 text-slate-200 sm:text-base">
+                            Temukan pantai, alam, budaya, dan berbagai tempat menarik di Provinsi Lampung.
+                        </p>
 
-                        <div>
-                            <div class="mb-2 flex items-center justify-between text-sm font-semibold text-slate-600">
-                                <span>Checklist kebutuhan</span>
-                                <span>92%</span>
-                            </div>
-                            <div class="h-2.5 rounded-full bg-slate-200">
-                                <div class="h-2.5 w-[92%] rounded-full bg-gradient-to-r from-sky-500 to-blue-600"></div>
-                            </div>
+                        <div class="mt-7 flex flex-wrap gap-3">
+                            <a href="#daftar-destinasi" class="rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400">
+                                Lihat Destinasi
+                            </a>
+
+                            <a href="{{ route('profile.edit') }}" class="rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/20">
+                                Kelola Profil
+                            </a>
+                            <a href="{{ route('bookings.index') }}" class="rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/20">
+                                Pesanan Saya
+                            </a>
                         </div>
                     </div>
 
-                    <div class="mt-6 rounded-[20px] border border-dashed border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-800">
-                        <strong class="font-bold">Tips liburan:</strong> pilih jadwal pagi agar perjalanan lebih nyaman, cuaca sejuk, dan pengalaman wisata lebih maksimal.
-                    </div>
-                </aside>
-            </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="rounded-2xl border border-white/15 bg-white/10 p-4">
+                            <p class="text-xs text-slate-200">Destinasi tersedia</p>
+                            <p class="mt-2 text-3xl font-bold text-white">{{ $totalDestinasi }}</p>
+                            <p class="mt-1 text-xs text-emerald-200">Pilihan wisata</p>
+                        </div>
 
-            <div class="mt-6 grid gap-4 md:grid-cols-4">
-                <div class="rounded-[20px] border border-slate-200 bg-white p-4 shadow-[0_12px_24px_-20px_rgba(15,23,42,0.35)]">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-slate-400">Budget</p>
-                    <div class="mt-3 flex items-end justify-between">
-                        <h4 class="text-2xl font-black text-slate-800">Rp 1,6Jt</h4>
-                        <span class="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-700">Hemat</span>
-                    </div>
-                </div>
-
-                <div class="rounded-[20px] border border-slate-200 bg-white p-4 shadow-[0_12px_24px_-20px_rgba(15,23,42,0.35)]">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-slate-400">Cuaca</p>
-                    <div class="mt-3 flex items-end justify-between">
-                        <h4 class="text-2xl font-black text-slate-800">28°C</h4>
-                        <span class="text-xl">☀️</span>
+                        <div class="rounded-2xl border border-white/15 bg-white/10 p-4">
+                            <p class="text-xs text-slate-200">Kategori wisata</p>
+                            <p class="mt-2 text-3xl font-bold text-white">{{ $kategoriCount }}</p>
+                            <p class="mt-1 text-xs text-emerald-200">Jenis pengalaman</p>
+                        </div>
                     </div>
                 </div>
+            </section>
 
-                <div class="rounded-[20px] border border-slate-200 bg-white p-4 shadow-[0_12px_24px_-20px_rgba(15,23,42,0.35)]">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-slate-400">Checklist</p>
-                    <div class="mt-3 flex items-end justify-between">
-                        <h4 class="text-2xl font-black text-slate-800">12/15</h4>
-                        <span class="rounded-full bg-sky-100 px-2 py-1 text-[10px] font-bold text-sky-700">Siap</span>
-                    </div>
-                </div>
-
-                <div class="rounded-[20px] border border-slate-200 bg-white p-4 shadow-[0_12px_24px_-20px_rgba(15,23,42,0.35)]">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-slate-400">Jadwal</p>
-                    <div class="mt-3 flex items-end justify-between">
-                        <h4 class="text-2xl font-black text-slate-800">3 Hari</h4>
-                        <span class="text-xl">📅</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-6 rounded-[24px] border border-slate-200 bg-white p-5 shadow-[0_14px_30px_-24px_rgba(15,23,42,0.35)]">
-                <div class="mb-4 flex items-center justify-between">
+            <!-- INFORMASI -->
+            <section class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xl">📍</div>
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-emerald-600">Agenda</p>
-                        <h4 class="mt-2 text-xl font-black text-slate-800">Rencana hari ini</h4>
-                    </div>
-                    <button class="rounded-full border border-slate-200 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-slate-600">Tambah</button>
-                </div>
-
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                        <div>
-                            <p class="text-sm font-bold text-slate-800">Pantai Kiluan</p>
-                            <p class="text-xs text-slate-500">08.00 - 11.00</p>
-                        </div>
-                        <span class="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-700">Selesai</span>
-                    </div>
-
-                    <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                        <div>
-                            <p class="text-sm font-bold text-slate-800">Makan siang khas Lampung</p>
-                            <p class="text-xs text-slate-500">12.30 - 13.30</p>
-                        </div>
-                        <span class="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-700">Menunggu</span>
-                    </div>
-
-                    <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                        <div>
-                            <p class="text-sm font-bold text-slate-800">Sunset point</p>
-                            <p class="text-xs text-slate-500">17.00 - 19.00</p>
-                        </div>
-                        <span class="rounded-full bg-sky-100 px-2 py-1 text-[10px] font-bold text-sky-700">Rencana</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-6 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-                <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-[0_14px_30px_-24px_rgba(15,23,42,0.35)]">
-                    <div class="mb-4 flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-rose-500">Favorit</p>
-                            <h4 class="mt-2 text-xl font-black text-slate-800">Destinasi saya</h4>
-                        </div>
-                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">3 item</span>
-                    </div>
-
-                    <div class="space-y-3">
-                        @foreach ($leftCards as $item)
-                            <div class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                                <img src="{{ $item->gambar }}" alt="{{ $item->nama }}" class="h-14 w-14 rounded-2xl object-cover" />
-                                <div class="flex-1">
-                                    <p class="text-sm font-bold text-slate-800">{{ $item->nama }}</p>
-                                    <p class="text-xs text-slate-500">{{ $item->lokasi }}</p>
-                                </div>
-                                <span class="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-700">Saved</span>
-                            </div>
-                        @endforeach
+                        <h3 class="font-semibold text-slate-900">Banyak Pilihan Lokasi</h3>
+                        <p class="mt-1.5 text-sm leading-6 text-slate-500">Jelajahi destinasi dari berbagai daerah di Lampung.</p>
                     </div>
                 </div>
 
-                <div class="rounded-[24px] border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 p-5 text-white shadow-[0_16px_32px_-20px_rgba(15,23,42,0.7)]">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-emerald-200">Trip summary</p>
-                    <h4 class="mt-2 text-xl font-black">Ringkasan perjalanan</h4>
-
-                    <div class="mt-5 space-y-4">
-                        <div class="flex items-center justify-between rounded-2xl bg-white/10 px-3 py-2">
-                            <span class="text-sm text-slate-200">Total destinasi</span>
-                            <strong class="text-lg font-black">3</strong>
-                        </div>
-                        <div class="flex items-center justify-between rounded-2xl bg-white/10 px-3 py-2">
-                            <span class="text-sm text-slate-200">Sisa budget</span>
-                            <strong class="text-lg font-black">Rp 650K</strong>
-                        </div>
-                        <div class="flex items-center justify-between rounded-2xl bg-white/10 px-3 py-2">
-                            <span class="text-sm text-slate-200">Jarak rute</span>
-                            <strong class="text-lg font-black">4 lokasi</strong>
-                        </div>
+                <div class="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-xl">🗺️</div>
+                    <div>
+                        <h3 class="font-semibold text-slate-900">Informasi Wisata</h3>
+                        <p class="mt-1.5 text-sm leading-6 text-slate-500">Lihat kategori, lokasi, harga, dan deskripsi wisata.</p>
                     </div>
-
-                    <button class="mt-5 w-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 px-4 py-3 text-sm font-black text-slate-900 shadow-lg shadow-emerald-500/30" @click="booked = !booked" x-text="booked ? 'Sudah dipesan' : 'Mulai perjalanan'" :class="booked ? 'opacity-90' : ''"></button>
                 </div>
-            </div>
 
-            <div class="mt-6 grid gap-4 lg:grid-cols-[1.08fr_0.92fr]">
-                <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-[0_14px_30px_-24px_rgba(15,23,42,0.35)]">
-                    <div class="mb-4 flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-sky-500">Planner</p>
-                            <h4 class="mt-2 text-xl font-black text-slate-800">Kalender perjalanan</h4>
-                        </div>
-                        <button class="rounded-full border border-slate-200 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600" @click="selectedDay = (selectedDay % 7) + 1">Ganti hari</button>
+                <div class="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:col-span-2 lg:col-span-1">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-xl">☀️</div>
+                    <div>
+                        <h3 class="font-semibold text-slate-900">Rencanakan Perjalanan</h3>
+                        <p class="mt-1.5 text-sm leading-6 text-slate-500">Pilih tempat sesuai minat dan anggaran perjalananmu.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DAFTAR DESTINASI -->
+            <section id="daftar-destinasi"
+                class="scroll-mt-8 space-y-6"
+                x-data="{ keyword: '', category: 'Semua' }">
+
+                <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Rekomendasi Tempat</p>
+                        <h2 class="mt-2 text-2xl font-bold text-slate-900">Jelajahi Destinasi Wisata</h2>
+                        <p class="mt-2 text-sm text-slate-500">Pilih destinasi yang menarik untuk kamu kunjungi.</p>
                     </div>
 
-                    <div class="grid grid-cols-7 gap-2 text-center">
-                        @foreach (['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] as $index => $day)
+                    <div class="w-full md:max-w-xs">
+                        <input
+                            type="search"
+                            x-model="keyword"
+                            placeholder="Cari nama atau lokasi..."
+                            class="w-full rounded-xl border border-slate-200 bg-white py-3 px-4 text-sm shadow-sm transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+                        >
+                    </div>
+                </div>
+
+                @if ($wisata->isNotEmpty())
+
+                    <!-- FILTER KATEGORI -->
+                    <div class="flex flex-wrap gap-2.5">
+                        <button
+                            type="button"
+                            @click="category = 'Semua'"
+                            :class="category === 'Semua' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-600 border border-slate-200'"
+                            class="rounded-full px-4 py-2 text-xs font-semibold">
+                            Semua
+                        </button>
+
+                        @foreach ($wisata->pluck('kategori')->filter()->unique()->values() as $kategori)
                             <button
                                 type="button"
-                                class="rounded-2xl px-2 py-3 text-xs font-bold transition"
-                                :class="selectedDay === {{ $index + 1 }} ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-                                @click="selectedDay = {{ $index + 1 }}"
-                            >
-                                {{ $day }}
+                                @click="category = @js($kategori)"
+                                :class="category === @js($kategori) ? 'bg-emerald-700 text-white' : 'bg-white text-slate-600 border border-slate-200'"
+                                class="rounded-full px-4 py-2 text-xs font-semibold">
+                                {{ $kategori }}
                             </button>
                         @endforeach
                     </div>
 
-                    <div class="mt-5 rounded-[20px] border border-slate-200 bg-slate-50 p-4" x-show="dayPlan[selectedDay]">
-                        <div class="flex items-center justify-between gap-3">
-                            <div>
-                                <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">Agenda terpilih</p>
-                                <h5 class="mt-2 text-lg font-black text-slate-800" x-text="dayPlan[selectedDay].title"></h5>
-                            </div>
-                            <span class="rounded-full px-2 py-1 text-[10px] font-bold" :class="getBadgeClass(dayPlan[selectedDay].badge)" x-text="dayPlan[selectedDay].badge"></span>
-                        </div>
-                        <p class="mt-3 text-sm text-slate-600" x-text="dayPlan[selectedDay].time"></p>
+                    <!-- KARTU DESTINASI -->
+                    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                        @foreach ($wisata as $item)
+                            <article
+                                x-show="(category === 'Semua' || category === @js($item->kategori)) && (keyword.trim() === '' || @js(strtolower($item->nama . ' ' . $item->lokasi . ' ' . $item->kategori)).includes(keyword.toLowerCase()))"
+                                x-transition.opacity
+                                class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+
+                                <a href="{{ route('destination', $item->slug) }}" class="block">
+                                    <div class="relative h-52 overflow-hidden bg-slate-100">
+                                        <img
+                                            src="{{ $imageUrl($item->gambar) }}"
+                                            alt="{{ $item->nama }}"
+                                            loading="lazy"
+                                            class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                        >
+
+                                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 to-transparent"></div>
+
+                                        <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-emerald-800">
+                                            {{ $item->kategori }}
+                                        </span>
+
+                                        <span class="absolute bottom-4 left-4 text-xs font-medium text-white">
+                                            📍 {{ $item->lokasi }}
+                                        </span>
+                                    </div>
+
+                                    <div class="p-5">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700">
+                                                {{ $item->nama }}
+                                            </h3>
+
+                                            <span class="shrink-0 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800">
+                                                Rp {{ number_format($item->harga_tiket, 0, ',', '.') }}
+                                            </span>
+                                        </div>
+
+                                        <p class="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">
+                                            {{ $item->deskripsi }}
+                                        </p>
+
+                                        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                                            <span class="text-xs font-semibold text-slate-500">Lihat detail destinasi</span>
+                                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white">
+                                                →
+                                            </span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </article>
+                        @endforeach
                     </div>
+
+                    <p
+                        x-show="!Array.from($el.parentElement.querySelectorAll('article')).some(card => card.style.display !== 'none')"
+                        x-cloak
+                        class="rounded-xl bg-white p-6 text-center text-sm text-slate-500">
+                        Destinasi tidak ditemukan. Coba kata kunci atau kategori lain.
+                    </p>
+
+                @else
+                    <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                        <div class="text-4xl">🏝️</div>
+                        <h3 class="mt-4 text-lg font-bold text-slate-900">Belum Ada Destinasi Wisata</h3>
+                        <p class="mt-1 text-sm text-slate-500">Destinasi yang ditambahkan oleh admin akan tampil di halaman ini.</p>
+                    </div>
+                @endif
+            </section>
+
+            <!-- PENUTUP -->
+            <section class="mt-2 flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-emerald-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p class="font-semibold text-emerald-950">Siap menemukan pengalaman baru?</p>
+                    <p class="mt-1.5 text-sm text-emerald-800">Kunjungi halaman utama untuk melihat informasi lengkap Wisata Lampung.</p>
                 </div>
 
-                <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-[0_14px_30px_-24px_rgba(15,23,42,0.35)]">
-                    <div class="mb-4 flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-500">Aksi cepat</p>
-                            <h4 class="mt-2 text-xl font-black text-slate-800">Status trip</h4>
-                        </div>
-                        <span class="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-700" x-text="favorite ? 'Favorit' : 'Belum disimpan'"></span>
-                    </div>
+                <a href="{{ route('home') }}" class="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-center text-sm font-semibold text-emerald-800 hover:bg-emerald-100">
+                    Kembali ke Halaman Utama
+                </a>
+            </section>
 
-                    <div class="space-y-3">
-                        <button type="button" class="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left transition hover:border-emerald-200 hover:bg-emerald-50" @click="favorite = !favorite">
-                            <div>
-                                <p class="text-sm font-bold text-slate-800">Simpan destinasi</p>
-                                <p class="text-xs text-slate-500">Tambahkan ke daftar favorit</p>
-                            </div>
-                            <span class="text-xl" x-text="favorite ? '❤' : '♡'" :class="favorite ? 'text-rose-500' : 'text-slate-400'"></span>
-                        </button>
-
-                        <button type="button" class="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left transition hover:border-sky-200 hover:bg-sky-50" @click="booked = !booked">
-                            <div>
-                                <p class="text-sm font-bold text-slate-800">Booking tiket</p>
-                                <p class="text-xs text-slate-500">Status reservasi perjalanan</p>
-                            </div>
-                            <span class="rounded-full px-2 py-1 text-[10px] font-bold" :class="booked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'" x-text="booked ? 'Booked' : 'Pending'"></span>
-                        </button>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 </x-app-layout>

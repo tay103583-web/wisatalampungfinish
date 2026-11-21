@@ -61,6 +61,7 @@ body::after {
 .dashboard-shell {
     position: relative;
     isolation: isolate;
+    overflow-x: clip;
 }
 
 .dashboard-shell::before,

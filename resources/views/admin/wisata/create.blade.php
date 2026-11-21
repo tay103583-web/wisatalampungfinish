@@ -17,7 +17,7 @@
                 <a href="{{ route('wisata.index') }}" class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400">Kembali</a>
             </div>
 
-            <form action="{{ route('wisata.store') }}" method="POST" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+            <form action="{{ route('wisata.store') }}" method="POST" enctype="multipart/form-data" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
                 @csrf
 
                 <div class="grid gap-5 md:grid-cols-2">
@@ -37,13 +37,26 @@
                     </div>
 
                     <div>
-                        <label class="mb-2 block text-sm font-semibold text-slate-700">Harga</label>
-                        <input type="text" name="harga" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200" required>
+                        <label class="mb-2 block text-sm font-semibold text-slate-700">Harga Tiket</label>
+                        <input type="text" name="harga" placeholder="Contoh: Rp 35.000" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200" required>
+                        <p class="mt-2 text-xs text-slate-500">Masukkan harga untuk satu tiket.</p>
                     </div>
 
                     <div>
-                        <label class="mb-2 block text-sm font-semibold text-slate-700">Gambar URL</label>
-                        <input type="text" name="gambar" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200" placeholder="https://example.com/image.jpg">
+                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                            Foto Wisata
+                        </label>
+
+                        <input
+                            type="file"
+                            name="gambar"
+                            accept="image/*"
+                            required
+                            class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3"
+                        >
+                        @error('gambar')
+                            <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="md:col-span-2">

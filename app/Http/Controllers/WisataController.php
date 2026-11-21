@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Wisata;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class WisataController extends Controller
 {
@@ -20,6 +21,7 @@ class WisataController extends Controller
         return view('admin.wisata.create');
     }
 
+    
     public function store(Request $request)
     {
         $request->validate([
@@ -28,8 +30,10 @@ class WisataController extends Controller
             'lokasi' => 'required|string|max:255',
             'harga' => 'required|string|max:100',
             'deskripsi' => 'required|string',
-            'gambar' => 'nullable|string|max:255',
+            'gambar' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        $gambar = $request->file('gambar')->store('wisata', 'public');
 
         Wisata::create([
             'nama' => $request->nama,
@@ -38,10 +42,11 @@ class WisataController extends Controller
             'lokasi' => $request->lokasi,
             'harga' => $request->harga,
             'deskripsi' => $request->deskripsi,
-            'gambar' => $request->gambar ?? 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80',
+            'gambar' => $gambar,
         ]);
 
-        return redirect()->route('wisata.index')->with('success', 'Data wisata berhasil ditambahkan.');
+        return redirect()->route('wisata.index')
+            ->with('success', 'Data wisata berhasil ditambahkan.');
     }
 
     public function show(string $id)
@@ -58,6 +63,7 @@ class WisataController extends Controller
         return view('admin.wisata.edit', compact('wisata'));
     }
 
+    
     public function update(Request $request, string $id)
     {
         $wisata = Wisata::findOrFail($id);
@@ -68,8 +74,19 @@ class WisataController extends Controller
             'lokasi' => 'required|string|max:255',
             'harga' => 'required|string|max:100',
             'deskripsi' => 'required|string',
-            'gambar' => 'nullable|string|max:255',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        $gambar = $wisata->gambar;
+
+        if ($request->hasFile('gambar')) {
+
+            if ($gambar && !filter_var($gambar, FILTER_VALIDATE_URL)) {
+                Storage::disk('public')->delete($gambar);
+            }
+
+            $gambar = $request->file('gambar')->store('wisata', 'public');
+        }
 
         $wisata->update([
             'nama' => $request->nama,
@@ -78,10 +95,11 @@ class WisataController extends Controller
             'lokasi' => $request->lokasi,
             'harga' => $request->harga,
             'deskripsi' => $request->deskripsi,
-            'gambar' => $request->gambar ?? $wisata->gambar,
+            'gambar' => $gambar,
         ]);
 
-        return redirect()->route('wisata.index')->with('success', 'Data wisata berhasil diperbarui.');
+        return redirect()->route('wisata.index')
+            ->with('success', 'Data wisata berhasil diperbarui.');
     }
 
     public function destroy(string $id)

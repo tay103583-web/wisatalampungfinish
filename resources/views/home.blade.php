@@ -232,7 +232,7 @@
             .hero-photo {
                 position: absolute;
                 inset: 0;
-                background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80');
+                background-image: url('https://pariwisatalamsel.com/assets/uploads/photo/20200611150352_menara-siger-ikon-lampung-sekaligus-tempat-wisata-seni-dan-budaya.jpg');
                 background-size: cover;
                 background-position: center;
                 filter: saturate(0.9) brightness(0.9) contrast(1.05);
@@ -584,7 +584,6 @@
                         <a href="#home">Beranda</a>
                         <a href="#wisata">Destinasi</a>
                         <a href="#fitur">Keunggulan</a>
-                        <a href="#kontak">Kontak</a>
                     </nav>
 
                     <div class="nav-actions">
@@ -607,7 +606,6 @@
 
                         <div class="hero-actions">
                             <a href="#wisata" class="action-btn primary">Lihat Destinasi</a>
-                            <a href="#kontak" class="action-btn secondary">Hubungi Kami</a>
                         </div>
 
                         <div class="hero-stats">
@@ -631,11 +629,13 @@
                         <div class="project-card">
                             <small>Featured trip</small>
                             <div class="row">
+
                                 <div>
-                                    <h3>Pantai Kiluan</h3>
-                                    <p>Tanggamus, Lampung</p>
+                                    <span>WISATA LAMPUNG</span>
+                                    <h3>Jelajahi Wisata Lampung</h3>
+                                    <p>Keindahan Alam Provinsi Lampung</p>
                                 </div>
-                                <div class="price-pill">Rp 150K</div>
+
                             </div>
                         </div>
                     </div>
@@ -683,7 +683,7 @@
                         <div class="cards">
                             @foreach ($wisata as $item)
                                 <article class="destination-card">
-                                    <div class="destination-photo" style="background-image: url('{{ $item->gambar }}');">
+                                    <div class="destination-photo" style="background-image: url('{{ filter_var($item->gambar, FILTER_VALIDATE_URL) ? $item->gambar : asset('storage/'.$item->gambar) }}');">
                                         <div class="destination-tag">{{ strtoupper($item->kategori) }}</div>
                                     </div>
                                     <div class="destination-body">
@@ -691,7 +691,7 @@
                                         <div class="location"><span class="location-dot"></span> {{ $item->lokasi }}</div>
                                         <p>{{ Str::limit($item->deskripsi, 120) }}</p>
                                         <div class="destination-footer">
-                                            <strong>{{ $item->harga }}</strong>
+                                            <strong>Rp {{ number_format($item->harga_tiket, 0, ',', '.') }}</strong>
                                             <a href="{{ route('destination', ['slug' => $item->slug]) }}">Lihat detail</a>
                                         </div>
                                     </div>

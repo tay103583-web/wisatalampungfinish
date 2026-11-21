@@ -260,23 +260,27 @@
                         <div class="hero-copy">
                             <p class="eyebrow">Nikmati perjalanan</p>
                             <h2>Mulai petualanganmu bersama kami.</h2>
-                            <p>Temukan pantai, pegunungan, dan pengalaman wisata yang menawan di Lampung. Daftar sekarang untuk menjelajah lebih mudah dan lebih menyenangkan.</p>
+                            <p>Temukan wisata yang menawan di Lampung. Daftar sekarang untuk menjelajah lebih mudah dan lebih menyenangkan.</p>
                         </div>
                     </div>
 
                     <div>
                         <div class="destination-box">
-                            <span>Popular destinations</span>
-                            <div class="row">
-                                <h3>Pantai Kiluan</h3>
-                                <b>★ 4.9</b>
-                            </div>
-                        </div>
+                            <div class="mt-10 rounded-3xl border border-white/20 bg-white/10 p-6 text-center">
+                            <img
+                                src="{{ asset('images/siger_lampung.jpg') }}"
+                                alt="Siger Lampung"
+                                class="mx-auto h-48 w-auto object-contain"
+                            >
 
-                        <div class="tags">
-                            <span>Pantai</span>
-                            <span>Gunung</span>
-                            <span>Kuliner</span>
+                            <h3 class="mt-4 text-xl font-bold text-white">
+                                Wisata Lampung
+                            </h3>
+
+                            <p class="mt-2 text-sm text-teal-100">
+                                Keindahan alam dan budaya Provinsi Lampung.
+                            </p>
+                        </div>
                         </div>
                     </div>
                 </div>

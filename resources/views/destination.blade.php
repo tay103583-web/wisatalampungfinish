@@ -193,14 +193,13 @@
                 <nav class="nav-links" aria-label="Main navigation">
                     <a href="{{ route('home') }}">Beranda</a>
                     <a href="{{ route('home') }}#wisata">Wisata</a>
-                    <a href="{{ route('home') }}#kontak">Kontak</a>
                 </nav>
             </div>
         </header>
 
         <main class="content">
             <section class="detail-wrapper">
-                <div class="detail-image" style="background-image: url('{{ $destination->gambar }}');"></div>
+                <div class="detail-image" style="background-image: url('{{ filter_var($destination->gambar, FILTER_VALIDATE_URL) ? $destination->gambar : asset('storage/'.$destination->gambar) }}');"></div>
 
                 <div class="detail-card">
                     <span class="category">{{ $destination->kategori }}</span>
@@ -211,7 +210,7 @@
                         <div class="meta-item"><span class="dot"></span> Wisata alam & keluarga</div>
                     </div>
 
-                    <div class="price-box">{{ $destination->harga }}</div>
+                    <div class="price-box">Rp {{ number_format($destination->harga_tiket, 0, ',', '.') }}</div>
                     <div class="description">{{ $destination->deskripsi }}</div>
 
                     <ul class="feature-list">
@@ -222,7 +221,7 @@
 
                     <div class="actions">
                         <a href="{{ route('home') }}#wisata" class="btn secondary">Kembali</a>
-                        <a href="{{ route('register') }}" class="btn primary">Pesan Sekarang</a>
+                        <a href="{{ route('bookings.create', ['wisata' => $destination->slug]) }}" class="btn primary">Pesan Tiket</a>
                     </div>
                 </div>
             </section>

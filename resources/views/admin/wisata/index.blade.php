@@ -56,7 +56,7 @@
                                 <td class="px-6 py-4 font-semibold text-slate-800">{{ $item->nama }}</td>
                                 <td class="px-6 py-4 text-slate-600">{{ $item->kategori }}</td>
                                 <td class="px-6 py-4 text-slate-600">{{ $item->lokasi }}</td>
-                                <td class="px-6 py-4 font-medium text-emerald-700">{{ $item->harga }}</td>
+                                <td class="px-6 py-4 font-medium text-emerald-700">Rp {{ number_format($item->harga_tiket, 0, ',', '.') }}</td>
                                 <td class="px-6 py-4">
                                     <div class="flex justify-end gap-2">
                                         <a href="{{ route('wisata.show', $item->id) }}" class="rounded-full bg-sky-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sky-400">Detail</a>

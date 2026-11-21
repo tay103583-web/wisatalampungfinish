@@ -27,5 +27,6 @@ class WisataPublicPageTest extends TestCase
         $response->assertOk();
         $response->assertSee('Air Terjun Way Pisang');
         $response->assertSee('Lampung Barat');
+        $response->assertSee('Rp 75.000');
     }
 }

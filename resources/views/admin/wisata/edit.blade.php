@@ -18,7 +18,8 @@
             </div>
 
             <form action="{{ route('wisata.update', $wisata->id) }}" method="POST" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
-                @csrf
+            <form action="{{ route('wisata.update', $wisata->id) }}" method="POST" enctype="multipart/form-data" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+            @csrf
                 @method('PUT')
 
                 <div class="grid gap-5 md:grid-cols-2">
@@ -38,13 +39,40 @@
                     </div>
 
                     <div>
-                        <label class="mb-2 block text-sm font-semibold text-slate-700">Harga</label>
-                        <input type="text" name="harga" value="{{ old('harga', $wisata->harga) }}" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200" required>
+                        <label class="mb-2 block text-sm font-semibold text-slate-700">Harga Tiket</label>
+                        <input type="text" name="harga" value="{{ old('harga', $wisata->harga) }}" placeholder="Contoh: Rp 35.000" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200" required>
+                        <p class="mt-2 text-xs text-slate-500">Masukkan harga untuk satu tiket, contoh: Rp 35.000.</p>
                     </div>
 
                     <div>
-                        <label class="mb-2 block text-sm font-semibold text-slate-700">Gambar URL</label>
-                        <input type="text" name="gambar" value="{{ old('gambar', $wisata->gambar) }}" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                            Foto Wisata
+                        </label>
+
+                        <div class="mb-3">
+                            <p class="mb-2 text-sm text-slate-500">Foto saat ini:</p>
+
+                            <img
+                                src="{{ filter_var($wisata->gambar, FILTER_VALIDATE_URL) ? $wisata->gambar : asset('storage/'.$wisata->gambar) }}"
+                                alt="Foto Wisata"
+                                class="h-32 w-48 rounded-xl object-cover"
+                            >
+                        </div>
+
+                        <input
+                            type="file"
+                            name="gambar"
+                            accept="image/*"
+                            class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3"
+                        >
+
+                        <p class="mt-2 text-xs text-slate-500">
+                            Kosongkan jika tidak ingin mengganti foto.
+                        </p>
+
+                        @error('gambar')
+                            <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="md:col-span-2">
