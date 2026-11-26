@@ -61,15 +61,15 @@
                 </div>
 
                 <div class="min-w-0 rounded-[1.5rem] bg-gradient-to-br from-sky-500 via-indigo-600 to-blue-700 p-4 text-white shadow-[0_20px_50px_-15px_rgba(59,130,246,0.4)] sm:p-5">
-                    <p class="text-[0.7rem] font-bold uppercase tracking-[0.28em] text-sky-100">Review</p>
-                    <h3 class="mt-3 text-3xl font-black tracking-tight sm:mt-4 sm:text-4xl">4.9</h3>
-                    <p class="mt-2 text-sm text-sky-100">rating rata-rata</p>
+                    <p class="text-[0.7rem] font-bold uppercase tracking-[0.28em] text-sky-100">Total Pesanan</p>
+                    <h3 class="mt-3 text-3xl font-black tracking-tight sm:mt-4 sm:text-4xl">{{ number_format($totalBookings) }}</h3>
+                    <p class="mt-2 text-sm text-sky-100">semua status</p>
                 </div>
 
                 <div class="min-w-0 rounded-[1.5rem] bg-indigo-800 bg-gradient-to-br from-violet-700 via-purple-800 to-indigo-900 p-4 text-white shadow-[0_20px_50px_-15px_rgba(79,70,229,0.45)] sm:p-5">
-                    <p class="text-[0.7rem] font-bold uppercase tracking-[0.28em] text-violet-100">Status</p>
-                    <h3 class="mt-3 text-3xl font-black tracking-tight text-white sm:mt-4 sm:text-4xl">Aktif</h3>
-                    <p class="mt-2 text-sm font-medium text-violet-50">sistem berjalan normal</p>
+                    <p class="text-[0.7rem] font-bold uppercase tracking-[0.28em] text-violet-100">Menunggu Pembayaran</p>
+                    <h3 class="mt-3 text-3xl font-black tracking-tight text-white sm:mt-4 sm:text-4xl">{{ number_format($pendingBookings) }}</h3>
+                    <p class="mt-2 text-sm font-medium text-violet-50">pesanan belum lunas</p>
                 </div>
             </div>
 
@@ -108,34 +108,21 @@
                         <h4 class="mt-2 text-xl font-black text-slate-800">Kinerja bulan ini</h4>
 
                         <div class="mt-5 space-y-4">
-                            <div>
-                                <div class="mb-2 flex items-center justify-between text-sm font-semibold text-slate-600">
-                                    <span>Pengunjung</span>
-                                    <span>82%</span>
-                                </div>
-                                <div class="h-2.5 rounded-full bg-slate-200">
-                                    <div class="h-2.5 w-[82%] rounded-full bg-gradient-to-r from-emerald-500 to-teal-500"></div>
-                                </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-3 text-sm">
+                                <span class="font-semibold text-slate-600">Pesanan bulan ini</span>
+                                <strong class="text-slate-900">{{ number_format($monthlyBookings) }}</strong>
                             </div>
-
-                            <div>
-                                <div class="mb-2 flex items-center justify-between text-sm font-semibold text-slate-600">
-                                    <span>Booking</span>
-                                    <span>68%</span>
-                                </div>
-                                <div class="h-2.5 rounded-full bg-slate-200">
-                                    <div class="h-2.5 w-[68%] rounded-full bg-gradient-to-r from-amber-400 to-orange-500"></div>
-                                </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-3 text-sm">
+                                <span class="font-semibold text-slate-600">Pendapatan lunas bulan ini</span>
+                                <strong class="text-right text-emerald-700">Rp {{ number_format($monthlyPaidRevenue, 0, ',', '.') }}</strong>
                             </div>
-
-                            <div>
-                                <div class="mb-2 flex items-center justify-between text-sm font-semibold text-slate-600">
-                                    <span>Komposisi kategori</span>
-                                    <span>74%</span>
-                                </div>
-                                <div class="h-2.5 rounded-full bg-slate-200">
-                                    <div class="h-2.5 w-[74%] rounded-full bg-gradient-to-r from-sky-500 to-blue-600"></div>
-                                </div>
+                            <div class="flex items-center justify-between gap-4 text-sm">
+                                <span class="font-semibold text-slate-600">Total pendapatan lunas</span>
+                                <strong class="text-right text-emerald-700">Rp {{ number_format($paidRevenue, 0, ',', '.') }}</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 text-sm">
+                                <span class="font-semibold text-slate-600">Pembayaran setelah pesanan dibatalkan</span>
+                                <strong class="text-slate-900">{{ number_format($refundReviewBookings) }}</strong>
                             </div>
                         </div>
                     </div>

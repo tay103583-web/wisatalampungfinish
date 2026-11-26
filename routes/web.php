@@ -1,10 +1,11 @@
 <?php
 
-use App\Http\Controllers\DestinasiController;
 use App\Http\Controllers\AdminBookingController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\BookingController;
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\DestinasiController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WisataController;
 use App\Models\Wisata;
 use Illuminate\Support\Facades\Route;
@@ -28,12 +29,6 @@ Route::get('/dashboard', function () {
     return view('dashboard', compact('wisata'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware(['auth', 'verified', 'is_admin'])->group(function () {
-    Route::get('/admin/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
-});
-
 Route::middleware('auth')->group(function () {
     Route::get('/destinasi/{wisata:slug}/pesan', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/destinasi/{wisata:slug}/pesan', [BookingController::class, 'store'])->name('bookings.store');
@@ -41,7 +36,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/pesanan/{booking}/batal', [BookingController::class, 'cancel'])->name('bookings.cancel');
     Route::get('/pesanan/{booking}/bayar', [PaymentController::class, 'show'])->name('bookings.payment');
 
-    Route::resource('wisata', WisataController::class);
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -49,8 +43,10 @@ Route::middleware('auth')->group(function () {
 
 Route::post('/payments/midtrans/callback', [PaymentController::class, 'callback'])->name('payments.midtrans.callback');
 
-Route::middleware(['auth', 'verified', 'is_admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/pesanan', [AdminBookingController::class, 'index'])->name('bookings.index');
+Route::middleware(['auth', 'verified', 'is_admin'])->group(function () {
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+    Route::resource('wisata', WisataController::class);
+    Route::get('/admin/pesanan', [AdminBookingController::class, 'index'])->name('admin.bookings.index');
 });
 
 require __DIR__.'/auth.php';

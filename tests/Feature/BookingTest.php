@@ -168,9 +168,9 @@ class BookingTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('admin.bookings.index'))
-            ->assertRedirect('/login');
+            ->assertForbidden();
 
-        $this->assertGuest();
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_user_can_cancel_their_own_unpaid_booking(): void
@@ -220,20 +220,30 @@ class BookingTest extends TestCase
         $this->assertSame(Booking::STATUS_CONFIRMED, $booking->fresh()->status);
     }
 
-    public function test_expired_booking_cannot_be_cancelled(): void
+    public function test_user_can_cancel_an_expired_unpaid_booking(): void
     {
         $user = User::factory()->create(['role' => 'user']);
         $wisata = $this->createDestination('Rp 35.000');
         $booking = $this->createBooking($user, $wisata, 'WL-EXPIRED');
-        $booking->update(['visit_date' => now()->subDay()->toDateString()]);
+        $booking->update([
+            'visit_date' => now()->subDay()->toDateString(),
+            'payment_method' => Booking::METHOD_QRIS,
+            'payment_status' => Booking::PAYMENT_PENDING,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('bookings.index'))
+            ->assertOk()
+            ->assertSee('Batalkan pesanan');
 
         $this->actingAs($user)
             ->from(route('bookings.index'))
             ->patch(route('bookings.cancel', $booking))
             ->assertRedirect(route('bookings.index'))
-            ->assertSessionHasErrors('booking');
+            ->assertSessionHas('success');
 
-        $this->assertNotSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+        $this->assertSame(Booking::PAYMENT_FAILED, $booking->fresh()->payment_status);
     }
 
     private function createDestination(string $price): Wisata

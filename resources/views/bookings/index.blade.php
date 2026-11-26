@@ -28,14 +28,16 @@
 
             @forelse ($bookings as $booking)
                 @php
-                    $statusStyle = match ($booking->status) {
-                        \App\Models\Booking::STATUS_CONFIRMED => 'bg-emerald-100 text-emerald-800',
-                        \App\Models\Booking::STATUS_CANCELLED => 'bg-rose-100 text-rose-800',
+                    $statusStyle = match (true) {
+                        $booking->status === \App\Models\Booking::STATUS_CONFIRMED => 'bg-emerald-100 text-emerald-800',
+                        $booking->status === \App\Models\Booking::STATUS_CANCELLED,
+                        $booking->payment_status === \App\Models\Booking::PAYMENT_FAILED => 'bg-rose-100 text-rose-800',
                         default => 'bg-amber-100 text-amber-800',
                     };
-                    $statusLabel = match ($booking->status) {
-                        \App\Models\Booking::STATUS_CONFIRMED => 'Tiket aktif',
-                        \App\Models\Booking::STATUS_CANCELLED => 'Dibatalkan',
+                    $statusLabel = match (true) {
+                        $booking->status === \App\Models\Booking::STATUS_CONFIRMED => 'Tiket aktif',
+                        $booking->status === \App\Models\Booking::STATUS_CANCELLED => 'Dibatalkan',
+                        $booking->payment_status === \App\Models\Booking::PAYMENT_FAILED => 'Pembayaran gagal',
                         default => 'Menunggu pembayaran',
                     };
                 @endphp
@@ -67,23 +69,34 @@
                         </div>
                     </div>
 
-                    @if ($booking->payment_method === \App\Models\Booking::METHOD_CASH)
+                    @if ($booking->status === \App\Models\Booking::STATUS_CANCELLED)
+                        <p class="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-900">
+                            @if ($booking->payment_status === \App\Models\Booking::PAYMENT_PAID)
+                                Pembayaran diterima setelah pesanan dibatalkan. Hubungi pengelola situs untuk tindak lanjut pengembalian dana.
+                            @else
+                                Pesanan ini sudah dibatalkan dan tidak lagi berlaku.
+                            @endif
+                        </p>
+                    @elseif ($booking->payment_method === \App\Models\Booking::METHOD_CASH)
                         <p class="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
                             Pesanan aktif untuk kunjungan ini. Pembayaran tunai dilakukan saat tiba di lokasi.
                         </p>
                     @elseif ($booking->payment_status === \App\Models\Booking::PAYMENT_PAID)
                         <p class="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-900">
-                            Pembayaran QRIS berhasil. Tunjukkan kode pesanan saat tiba di lokasi.
+                            Pembayaran QRIS/e-wallet berhasil. Tunjukkan kode pesanan saat tiba di lokasi.
                         </p>
                     @elseif ($booking->payment_status === \App\Models\Booking::PAYMENT_PENDING)
                         <a href="{{ route('bookings.payment', $booking) }}" class="mt-4 inline-flex rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white">
-                            Selesaikan QRIS
+                            Lanjutkan pembayaran
                         </a>
+                    @elseif ($booking->payment_status === \App\Models\Booking::PAYMENT_FAILED)
+                        <p class="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-900">
+                            Pembayaran gagal atau kedaluwarsa. Pesanan belum aktif; batalkan pesanan ini jika ingin membuat pesanan baru.
+                        </p>
                     @endif
 
                     @if ($booking->status !== \App\Models\Booking::STATUS_CANCELLED
-                        && $booking->payment_status !== \App\Models\Booking::PAYMENT_PAID
-                        && $booking->visit_date->startOfDay()->gte(now()->startOfDay()))
+                        && $booking->payment_status !== \App\Models\Booking::PAYMENT_PAID)
                         <form
                             method="POST"
                             action="{{ route('bookings.cancel', $booking) }}"

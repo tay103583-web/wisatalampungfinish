@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <p class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-700">Pembayaran QRIS</p>
+            <p class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-700">Pembayaran QRIS / E-Wallet</p>
             <h1 class="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Selesaikan pembayaran</h1>
         </div>
     </x-slot>
@@ -13,20 +13,15 @@
                 <h2 class="mt-1 text-xl font-black text-slate-900">{{ $booking->wisata_nama }}</h2>
                 <p class="mt-2 text-sm text-slate-500">{{ $booking->code }}</p>
 
-                @if (! config('services.midtrans.server_key'))
-                    <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-left">
-                        <h3 class="font-black text-amber-900">QRIS belum dapat dibuat</h3>
-                        <p class="mt-2 text-sm leading-6 text-amber-800">
-                            Credential Midtrans belum diisi. Tambahkan MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY pada file `.env`, lalu jalankan `php artisan config:clear`.
-                        </p>
-                        <a href="{{ route('bookings.index') }}" class="mt-4 inline-flex rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-bold text-amber-900">
-                            Lihat pesanan
-                        </a>
-                    </div>
-                @elseif ($booking->payment_status === \App\Models\Booking::PAYMENT_FAILED)
-                    <div class="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5">
-                        <h3 class="font-black text-rose-900">Pembayaran QRIS gagal dibuat</h3>
-                        <p class="mt-2 text-sm text-rose-800">Coba muat ulang halaman ini atau hubungi admin jika masalah berulang.</p>
+                @if ($booking->status === \App\Models\Booking::STATUS_CANCELLED)
+                    <div class="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-left">
+                        @if ($booking->payment_status === \App\Models\Booking::PAYMENT_PAID)
+                            <h3 class="font-black text-rose-900">Pembayaran masuk setelah pesanan dibatalkan</h3>
+                            <p class="mt-2 text-sm leading-6 text-rose-800">Tiket tetap tidak aktif. Hubungi pengelola situs untuk tindak lanjut pengembalian dana.</p>
+                        @else
+                            <h3 class="font-black text-rose-900">Pesanan ini sudah dibatalkan</h3>
+                            <p class="mt-2 text-sm leading-6 text-rose-800">Selesaikan pembayaran hanya untuk pesanan yang masih aktif.</p>
+                        @endif
                     </div>
                 @elseif ($booking->payment_status === \App\Models\Booking::PAYMENT_PAID)
                     <div class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
@@ -36,14 +31,38 @@
                             Lihat tiket
                         </a>
                     </div>
-                @elseif ($booking->qr_code_url)
-                    <div class="mx-auto mt-6 flex max-w-xs flex-col items-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                        <img src="{{ $booking->qr_code_url }}" alt="QRIS pembayaran {{ $booking->code }}" class="h-64 w-64 rounded-xl bg-white object-contain">
-                        <p class="mt-3 text-xs leading-5 text-slate-500">Pindai menggunakan aplikasi QRIS atau e-wallet yang mendukung QRIS.</p>
+                @elseif ($booking->payment_status === \App\Models\Booking::PAYMENT_FAILED)
+                    <div class="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5">
+                        <h3 class="font-black text-rose-900">Pembayaran belum berhasil</h3>
+                        <p class="mt-2 text-sm text-rose-800">Silakan buat pesanan baru atau hubungi admin jika pembayaran Anda sudah terpotong.</p>
+                    </div>
+                @elseif ($booking->payment_url)
+                    <div class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-left">
+                        <h3 class="font-black text-emerald-900">Pilih metode pembayaran</h3>
+                        <p class="mt-2 text-sm leading-6 text-emerald-800">
+                            Di checkout Midtrans, pilih QRIS atau e-wallet yang tersedia pada akun merchant.
+                        </p>
+                        <a href="{{ $booking->payment_url }}" target="_blank" rel="noopener" class="mt-4 inline-flex w-full justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700">
+                            Lanjut ke pembayaran Midtrans
+                        </a>
+                    </div>
+                @elseif (! config('services.midtrans.server_key'))
+                    <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-left">
+                        <h3 class="font-black text-amber-900">Pembayaran digital belum dikonfigurasi</h3>
+                        <p class="mt-2 text-sm leading-6 text-amber-800">
+                            MIDTRANS_SERVER_KEY belum diatur pada file `.env`. Isi dengan Server Key dari dashboard Midtrans, lalu jalankan `php artisan config:clear`.
+                        </p>
+                        <a href="{{ route('bookings.index') }}" class="mt-4 inline-flex rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-bold text-amber-900">
+                            Lihat pesanan
+                        </a>
                     </div>
                 @else
-                    <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                        <p class="text-sm text-slate-600">Kode QR sedang disiapkan. Muat ulang halaman setelah beberapa saat.</p>
+                    <div class="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-left">
+                        <h3 class="font-black text-rose-900">Halaman pembayaran belum bisa dibuat</h3>
+                        <p class="mt-2 text-sm leading-6 text-rose-800">Periksa konfigurasi dan koneksi Midtrans, lalu coba muat ulang halaman ini. Jika masalah berlanjut, hubungi admin.</p>
+                        <a href="{{ route('bookings.payment', $booking) }}" class="mt-4 inline-flex rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-bold text-rose-900">
+                            Coba lagi
+                        </a>
                     </div>
                 @endif
 

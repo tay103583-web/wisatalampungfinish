@@ -61,7 +61,7 @@ class BookingController extends Controller
 
         if (! $isCash) {
             return redirect()->route('bookings.payment', ['booking' => $booking])
-                ->with('success', 'Pesanan dibuat. Selesaikan pembayaran QRIS untuk mengaktifkan tiket.');
+                ->with('success', 'Pesanan dibuat. Pilih QRIS atau e-wallet di halaman pembayaran untuk mengaktifkan tiket.');
         }
 
         return redirect()->route('bookings.index')
@@ -91,12 +91,6 @@ class BookingController extends Controller
         if ($booking->payment_status === Booking::PAYMENT_PAID) {
             throw ValidationException::withMessages([
                 'booking' => 'Pesanan yang sudah dibayar tidak dapat dibatalkan dari halaman ini. Silakan hubungi admin untuk pengajuan refund.',
-            ]);
-        }
-
-        if ($booking->visit_date->startOfDay()->lt(now()->startOfDay())) {
-            throw ValidationException::withMessages([
-                'booking' => 'Pesanan yang tanggal kunjungannya sudah lewat tidak dapat dibatalkan.',
             ]);
         }
 

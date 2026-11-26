@@ -21,6 +21,35 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Pembayaran QRIS dan E-Wallet
+
+Pembayaran digital menggunakan halaman checkout Midtrans. Pembeli dapat memilih QRIS atau e-wallet yang sudah diaktifkan untuk akun merchant.
+
+1. Buat atau gunakan akun Midtrans, lalu pilih **Sandbox** untuk pengujian.
+2. Salin **Server Key** dari dashboard Midtrans ke `MIDTRANS_SERVER_KEY` di file `.env`. Jangan membagikan Server Key atau memasukkannya ke source control.
+3. Pastikan konfigurasi berikut tersedia:
+
+   ```dotenv
+   APP_URL=http://127.0.0.1:8000
+   MIDTRANS_SERVER_KEY=SB-Mid-server-...
+   MIDTRANS_IS_PRODUCTION=false
+   ```
+
+4. Jalankan `php artisan config:clear`, kemudian mulai aplikasi dengan `php artisan serve`.
+5. Aktifkan metode QRIS dan e-wallet yang diinginkan di dashboard Midtrans, lalu lakukan pembayaran uji dari halaman pemesanan.
+6. Untuk menerima konfirmasi pembayaran otomatis, atur **Payment Notification URL** di dashboard Midtrans ke `https://alamat-situs-anda/payments/midtrans/callback`. Midtrans tidak dapat mengakses `localhost`; untuk uji webhook lokal gunakan URL HTTPS publik sementara atau deploy aplikasi.
+7. Saat siap menerima pembayaran sungguhan, gunakan kredensial **Production** dan atur `MIDTRANS_IS_PRODUCTION=true`. Pastikan URL notifikasi publik menggunakan HTTPS.
+
+Setelah mengubah `.env`, jalankan kembali `php artisan config:clear`. Status tiket baru berubah menjadi aktif setelah server menerima notifikasi pembayaran valid dari Midtrans.
+
+Notifikasi email pembayaran menggunakan queue Laravel. Untuk email sungguhan, atur `MAIL_MAILER` dan kredensial SMTP di `.env` (jangan commit kredensial), lalu pastikan worker berjalan di server produksi:
+
+```powershell
+php artisan queue:work --tries=3
+```
+
+Pada konfigurasi lokal bawaan `MAIL_MAILER=log`, email dicatat ke log aplikasi, bukan dikirim ke inbox.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.

@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Notifications\BookingPaymentStatusNotification;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class PaymentController extends Controller
@@ -14,46 +18,103 @@ class PaymentController extends Controller
         abort_unless($booking->user_id === $request->user()->id, 403);
         abort_if($booking->payment_method !== Booking::METHOD_QRIS, 404);
 
-        if (! $booking->qr_code_url && $booking->payment_status === Booking::PAYMENT_PENDING) {
-            $booking = $this->createQrCharge($booking);
+        if (! $booking->payment_url && $booking->payment_status === Booking::PAYMENT_PENDING) {
+            $booking = $this->createSnapTransaction($booking);
         }
 
         return view('bookings.payment', compact('booking'));
     }
 
-    public function callback(Request $request)
+    public function callback(Request $request): JsonResponse
     {
-        $orderId = (string) $request->input('order_id');
-        $statusCode = (string) $request->input('status_code');
-        $grossAmount = (string) $request->input('gross_amount');
-        $transactionStatus = (string) $request->input('transaction_status');
-        $providedSignature = (string) $request->input('signature_key');
+        $validated = $request->validate([
+            'order_id' => ['required', 'string'],
+            'status_code' => ['required', 'string'],
+            'gross_amount' => ['required', 'string'],
+            'transaction_status' => ['required', 'string'],
+            'signature_key' => ['required', 'string'],
+            'fraud_status' => ['nullable', 'string'],
+        ]);
 
-        $booking = Booking::where('code', $orderId)->first();
-        abort_unless($booking, 404);
+        $booking = Booking::where('code', $validated['order_id'])->firstOrFail();
+        $serverKey = config('services.midtrans.server_key');
+        abort_if(! $serverKey, 503, 'Midtrans server key is not configured.');
 
-        $expectedSignature = hash('sha512', $orderId.$statusCode.$grossAmount.config('services.midtrans.server_key'));
+        $expectedSignature = hash(
+            'sha512',
+            $validated['order_id'].$validated['status_code'].$validated['gross_amount'].$serverKey,
+        );
 
-        if (! hash_equals($expectedSignature, $providedSignature)) {
+        if (! hash_equals($expectedSignature, $validated['signature_key'])) {
             abort(403, 'Invalid Midtrans signature.');
         }
 
-        if (in_array($transactionStatus, ['settlement', 'capture'], true)) {
-            $booking->update([
-                'status' => Booking::STATUS_CONFIRMED,
-                'payment_status' => Booking::PAYMENT_PAID,
-                'paid_at' => now(),
+        if ($booking->payment_method !== Booking::METHOD_QRIS) {
+            abort(422, 'Payment notification does not match the booking method.');
+        }
+
+        if (! $this->paymentAmountMatches($validated['gross_amount'], $booking->total_price)) {
+            Log::warning('Midtrans notification amount does not match booking total.', [
+                'booking_code' => $booking->code,
             ]);
-        } elseif (in_array($transactionStatus, ['deny', 'cancel', 'expire', 'failure'], true)) {
-            $booking->update([
-                'payment_status' => Booking::PAYMENT_FAILED,
-            ]);
+
+            abort(422, 'Payment amount does not match the booking total.');
+        }
+
+        $isSuccessful = $validated['transaction_status'] === 'settlement'
+            || ($validated['transaction_status'] === 'capture' && ($validated['fraud_status'] ?? null) === 'accept');
+        $isFailed = in_array($validated['transaction_status'], ['deny', 'cancel', 'expire', 'failure'], true);
+
+        $notificationOutcome = DB::transaction(function () use ($booking, $isSuccessful, $isFailed): ?string {
+            $booking = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+
+            if ($isSuccessful) {
+                if ($booking->payment_status === Booking::PAYMENT_PAID) {
+                    return null;
+                }
+
+                if ($booking->status === Booking::STATUS_CANCELLED) {
+                    $booking->update([
+                        'payment_status' => Booking::PAYMENT_PAID,
+                        'paid_at' => now(),
+                    ]);
+
+                    Log::critical('Midtrans settled a cancelled booking; manual refund review is required.', [
+                        'booking_code' => $booking->code,
+                    ]);
+
+                    return BookingPaymentStatusNotification::PAID_AFTER_CANCELLATION;
+                }
+
+                $booking->update([
+                    'status' => Booking::STATUS_CONFIRMED,
+                    'payment_status' => Booking::PAYMENT_PAID,
+                    'paid_at' => now(),
+                ]);
+
+                return BookingPaymentStatusNotification::PAID;
+            }
+
+            if ($isFailed
+                && $booking->status !== Booking::STATUS_CANCELLED
+                && $booking->payment_status !== Booking::PAYMENT_PAID
+                && $booking->payment_status !== Booking::PAYMENT_FAILED) {
+                $booking->update(['payment_status' => Booking::PAYMENT_FAILED]);
+
+                return BookingPaymentStatusNotification::FAILED;
+            }
+
+            return null;
+        });
+
+        if ($notificationOutcome) {
+            $booking->user->notify(new BookingPaymentStatusNotification($booking->fresh(), $notificationOutcome));
         }
 
         return response()->json(['status' => 'ok']);
     }
 
-    private function createQrCharge(Booking $booking): Booking
+    private function createSnapTransaction(Booking $booking): Booking
     {
         $serverKey = config('services.midtrans.server_key');
 
@@ -61,18 +122,16 @@ class PaymentController extends Controller
             return $booking;
         }
 
-        $environment = config('services.midtrans.is_production') ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+        $endpoint = config('services.midtrans.is_production')
+            ? 'https://app.midtrans.com/snap/v1/transactions'
+            : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
 
         $response = Http::withBasicAuth($serverKey, '')
             ->acceptJson()
-            ->post($environment.'/v2/charge', [
-                'payment_type' => 'qris',
+            ->post($endpoint, [
                 'transaction_details' => [
                     'order_id' => $booking->code,
                     'gross_amount' => $booking->total_price,
-                ],
-                'qris' => [
-                    'acquirer' => 'gopay',
                 ],
                 'customer_details' => [
                     'first_name' => $booking->user->name,
@@ -89,19 +148,40 @@ class PaymentController extends Controller
             ]);
 
         if (! $response->successful()) {
-            $booking->update(['payment_status' => Booking::PAYMENT_FAILED]);
+            Log::error('Midtrans Snap transaction creation failed.', [
+                'booking_code' => $booking->code,
+                'http_status' => $response->status(),
+            ]);
+
             return $booking;
         }
 
-        $payload = $response->json();
-        $actions = collect($payload['actions'] ?? []);
-        $qrUrl = $actions->first(fn ($action) => $action['name'] === 'generate-qr-code')['url'] ?? null;
+        $paymentUrl = $response->json('redirect_url');
 
-        $booking->update([
-            'payment_reference' => $payload['transaction_id'] ?? null,
-            'qr_code_url' => $qrUrl,
-        ]);
+        if (! is_string($paymentUrl) || ! str_starts_with($paymentUrl, 'https://')) {
+            Log::error('Midtrans Snap response did not contain a valid checkout URL.', [
+                'booking_code' => $booking->code,
+                'http_status' => $response->status(),
+            ]);
+
+            return $booking;
+        }
+
+        $booking->update(['payment_url' => $paymentUrl]);
 
         return $booking->fresh();
+    }
+
+    private function paymentAmountMatches(string $receivedAmount, int $expectedAmount): bool
+    {
+        if (! preg_match('/\A(\d+)(?:\.(\d{1,2}))?\z/', $receivedAmount, $matches)) {
+            return false;
+        }
+
+        $fraction = $matches[2] ?? '';
+        $receivedWholeAmount = ltrim($matches[1], '0') ?: '0';
+
+        return trim($fraction, '0') === ''
+            && $receivedWholeAmount === (string) $expectedAmount;
     }
 }

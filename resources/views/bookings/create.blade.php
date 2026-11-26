@@ -44,7 +44,7 @@
                     <div class="mb-6">
                         <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Detail pesanan</p>
                         <h2 class="mt-2 text-xl font-black text-slate-900">Lengkapi pemesanan</h2>
-                        <p class="mt-2 text-sm leading-6 text-slate-500">Pilih QRIS untuk pembayaran digital otomatis atau tunai untuk pembayaran langsung saat tiba di lokasi.</p>
+                        <p class="mt-2 text-sm leading-6 text-slate-500">Pilih pembayaran digital melalui QRIS atau e-wallet, atau tunai saat tiba di lokasi.</p>
                     </div>
 
                     @if (session('success'))
@@ -113,7 +113,7 @@
                                             <input type="radio" name="payment_method" value="qris" checked class="mt-1 border-slate-300 text-emerald-600 focus:ring-emerald-500">
                                             <div>
                                                 <strong class="block text-sm text-slate-900">QRIS / E-Wallet</strong>
-                                                <span class="mt-1 block text-xs leading-5 text-slate-500">DANA, OVO, GoPay, ShopeePay, dan aplikasi QRIS lain.</span>
+                                                <span class="mt-1 block text-xs leading-5 text-slate-500">Pilih metode yang tersedia di checkout Midtrans, termasuk QRIS dan e-wallet yang aktif.</span>
                                             </div>
                                         </div>
                                     </label>
@@ -144,7 +144,7 @@
                             </div>
 
                             <div class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm leading-6 text-sky-900">
-                                QRIS dikonfirmasi otomatis oleh Midtrans. Untuk tunai, pesanan dikonfirmasi otomatis dan pembayaran dilakukan saat tiba di lokasi.
+                                Pembayaran QRIS/e-wallet dikonfirmasi otomatis oleh Midtrans setelah pembayaran berhasil. Untuk tunai, pembayaran dilakukan saat tiba di lokasi.
                             </div>
 
                             <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">

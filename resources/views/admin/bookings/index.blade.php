@@ -25,8 +25,45 @@
             <div class="mb-7">
                 <p class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-700">Reservasi</p>
                 <h2 class="mt-2 text-3xl font-black text-slate-900">Daftar Pesanan Tiket</h2>
-                <p class="mt-2 text-sm text-slate-600">Periksa detail pesanan dan konfirmasi atau batalkan pesanan yang masih menunggu.</p>
+                <p class="mt-2 text-sm text-slate-600">Cari pesanan dan saring berdasarkan status, pembayaran, atau pemesan.</p>
             </div>
+
+            <form method="GET" action="{{ route('admin.bookings.index') }}" class="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
+                <label class="sr-only" for="booking-search">Cari pesanan</label>
+                <input
+                    id="booking-search"
+                    name="search"
+                    type="search"
+                    value="{{ $filters['search'] ?? '' }}"
+                    placeholder="Kode, wisata, nama, email"
+                    class="rounded-xl border-slate-200 text-sm"
+                >
+                <label class="sr-only" for="booking-status">Status pesanan</label>
+                <select id="booking-status" name="status" class="rounded-xl border-slate-200 text-sm">
+                    <option value="">Semua status pesanan</option>
+                    <option value="pending" @selected(($filters['status'] ?? '') === 'pending')>Menunggu pembayaran</option>
+                    <option value="confirmed" @selected(($filters['status'] ?? '') === 'confirmed')>Terkonfirmasi</option>
+                    <option value="cancelled" @selected(($filters['status'] ?? '') === 'cancelled')>Dibatalkan</option>
+                </select>
+                <label class="sr-only" for="payment-status">Status pembayaran</label>
+                <select id="payment-status" name="payment_status" class="rounded-xl border-slate-200 text-sm">
+                    <option value="">Semua status pembayaran</option>
+                    <option value="pending" @selected(($filters['payment_status'] ?? '') === 'pending')>Menunggu pembayaran</option>
+                    <option value="unpaid" @selected(($filters['payment_status'] ?? '') === 'unpaid')>Belum dibayar</option>
+                    <option value="paid" @selected(($filters['payment_status'] ?? '') === 'paid')>Lunas</option>
+                    <option value="failed" @selected(($filters['payment_status'] ?? '') === 'failed')>Gagal</option>
+                </select>
+                <label class="sr-only" for="payment-method">Metode pembayaran</label>
+                <select id="payment-method" name="payment_method" class="rounded-xl border-slate-200 text-sm">
+                    <option value="">Semua metode</option>
+                    <option value="qris" @selected(($filters['payment_method'] ?? '') === 'qris')>QRIS / E-Wallet</option>
+                    <option value="cash" @selected(($filters['payment_method'] ?? '') === 'cash')>Tunai di lokasi</option>
+                </select>
+                <div class="flex gap-2 sm:col-span-2 lg:col-span-5">
+                    <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700">Terapkan filter</button>
+                    <a href="{{ route('admin.bookings.index') }}" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset</a>
+                </div>
+            </form>
 
             @if (session('success'))
                 <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
@@ -43,14 +80,16 @@
             <div class="space-y-4">
                 @forelse ($bookings as $booking)
                     @php
-                        $statusStyle = match ($booking->status) {
-                            \App\Models\Booking::STATUS_CONFIRMED => 'bg-emerald-100 text-emerald-800',
-                            \App\Models\Booking::STATUS_CANCELLED => 'bg-rose-100 text-rose-800',
+                        $statusStyle = match (true) {
+                            $booking->status === \App\Models\Booking::STATUS_CONFIRMED => 'bg-emerald-100 text-emerald-800',
+                            $booking->status === \App\Models\Booking::STATUS_CANCELLED,
+                            $booking->payment_status === \App\Models\Booking::PAYMENT_FAILED => 'bg-rose-100 text-rose-800',
                             default => 'bg-amber-100 text-amber-800',
                         };
-                        $statusLabel = match ($booking->status) {
-                            \App\Models\Booking::STATUS_CONFIRMED => 'Tiket aktif',
-                            \App\Models\Booking::STATUS_CANCELLED => 'Dibatalkan',
+                        $statusLabel = match (true) {
+                            $booking->status === \App\Models\Booking::STATUS_CONFIRMED => 'Tiket aktif',
+                            $booking->status === \App\Models\Booking::STATUS_CANCELLED => 'Dibatalkan',
+                            $booking->payment_status === \App\Models\Booking::PAYMENT_FAILED => 'Pembayaran gagal',
                             default => 'Menunggu pembayaran',
                         };
                     @endphp

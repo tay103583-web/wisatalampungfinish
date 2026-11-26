@@ -8,15 +8,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Booking extends Model
 {
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_CONFIRMED = 'confirmed';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     public const PAYMENT_PENDING = 'pending';
+
     public const PAYMENT_UNPAID = 'unpaid';
+
     public const PAYMENT_PAID = 'paid';
+
     public const PAYMENT_FAILED = 'failed';
 
     public const METHOD_QRIS = 'qris';
+
     public const METHOD_CASH = 'cash';
 
     protected $fillable = [
@@ -33,6 +39,7 @@ class Booking extends Model
         'payment_status',
         'payment_reference',
         'qr_code_url',
+        'payment_url',
         'paid_at',
     ];
 
